@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>線上預約｜未來醫學</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root { --brand:#1f5c4a; --brand-weak:#e7f0ec; --ink:#1d2421; --muted:#67736e; --line:#d9e0dc; --bg:#f7f8f6; --err:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; margin:4px 0 2px; } .sub { color:var(--muted); margin:0 0 20px; font-size:14px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  label { display:block; font-size:14px; margin:10px 0 4px; }
+  input[type=text],input[type=tel],input[type=email],input[type=date] { width:100%; padding:12px; border:1px solid var(--line); border-radius:8px; font-size:16px; background:#fff; }
+  .svc { display:block; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; cursor:pointer; }
+  .svc input { margin-right:8px; } .svc small { display:block; color:var(--muted); margin-left:24px; }
+  .svc:has(input:checked) { border-color:var(--brand); background:var(--brand-weak); }
+  .slots { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .slots button { padding:10px 0; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:15px; }
+  .slots button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+  .note { color:var(--muted); font-size:13px; }
+  .consent { font-size:13px; line-height:1.6; color:var(--muted); max-height:150px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:10px; background:var(--bg); }
+  .check { display:flex; gap:8px; align-items:flex-start; font-size:14px; margin-top:10px; } .check input { margin-top:3px; }
+  .primary { width:100%; padding:14px; border:0; border-radius:10px; background:var(--brand); color:#fff; font-size:17px; font-weight:600; }
+  .primary:disabled { opacity:.45; }
+  .err { color:var(--err); font-size:14px; min-height:20px; margin:8px 0; }
+  .done { text-align:center; padding:40px 16px; } .done h2 { font-size:20px; }
+</style>
+</head>
+<body>
+<main id="app">
+  <h1>線上預約</h1>
+  <p class="sub">未來醫學 Longevity Clinic・送出後診所人員將於一個工作天內與您確認</p>
+
+  <form id="f" novalidate>
+    <section>
+      <h2>1. 選擇項目</h2>
+      <div id="services" class="note">載入中…</div>
+    </section>
+
+    <section>
+      <h2>2. 選擇日期與時間</h2>
+      <input type="date" id="date" required>
+      <div id="slots" class="slots"></div>
+      <p id="slotNote" class="note"></p>
+    </section>
+
+    <section>
+      <h2>3. 聯絡資料</h2>
+      <label for="name">姓名</label><input type="text" id="name" autocomplete="name" maxlength="50" required>
+      <label for="phone">手機</label><input type="tel" id="phone" inputmode="tel" placeholder="09xxxxxxxx" autocomplete="tel" required>
+      <label for="email">Email（選填）</label><input type="email" id="email" autocomplete="email">
+      <p class="note">請勿在此填寫病史或檢查結果，看診時醫師會再詳細了解。</p>
+    </section>
+
+    <section>
+      <h2>4. 個人資料蒐集告知</h2>
+      <div class="consent" id="consentText">
+        依據個人資料保護法第8條，未來醫學（以下稱本診所）告知如下：<br>
+        一、蒐集目的：預約安排與聯繫、客戶管理與服務（如經您同意，另含健康資訊與活動通知）。<br>
+        二、蒐集類別：姓名、手機、Email、LINE 使用者識別碼與顯示名稱、預約項目與時間、您得知本診所的管道。<br>
+        三、利用期間：自蒐集日起至蒐集目的消失或您要求刪除為止；預約紀錄保存至最後一次預約後三年。<br>
+        四、利用地區與對象：本診所及受託處理資料之服務供應商（Google、LINE），資料可能儲存於中華民國境外之伺服器。<br>
+        五、利用方式：電話、LINE 訊息、Email 聯繫。<br>
+        六、您得依個資法第3條請求查詢、閱覽、製給複製本、補充、更正、停止蒐集處理利用或刪除，請透過本官方帳號或診所電話提出。<br>
+        七、您可自由選擇是否提供資料，惟未提供必要欄位將無法完成預約。
+      </div>
+      <label class="check"><input type="checkbox" id="consent" required><span>我已閱讀並同意上述告知事項（必填）</span></label>
+      <label class="check"><input type="checkbox" id="optin"><span>我願意透過 LINE 收到健康資訊與活動通知（選填，可隨時取消）</span></label>
+    </section>
+
+    <div class="err" id="err" role="alert"></div>
+    <button class="primary" id="submit" type="submit" disabled>送出預約</button>
+  </form>
+</main>
+
+<script>
+/* ==== Fill these two values (see SETUP.md) ==== */
+const LIFF_ID = '2012955321-NU7DghGv';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyEwZWzHL-EzsK9q-Uhr4pfFU3hm_4DzZKKjvrjehRJPO7--2Xb4t0yjKIQrzL-S4SU9Q/exec';
+/* ============================================== */
+
+const $ = id => document.getElementById(id);
+const state = { serviceId: null, start: null };
+const params = new URLSearchParams(location.search);
+// Lead source: liff.line.me/<LIFF_ID>?src=ig_reel_1205&utm_campaign=dec_checkup&utm_content=reel_a
+const source = {
+  source: params.get('src') || params.get('utm_source') || sessionStorageGet('src') || 'line_menu',
+  utmCampaign: params.get('utm_campaign') || '',
+  utmContent: params.get('utm_content') || '',
+};
+function sessionStorageGet(k) { try { return sessionStorage.getItem(k); } catch (_) { return null; } }
+try { if (params.get('src')) sessionStorage.setItem('src', params.get('src')); } catch (_) {}
+
+async function api(qs) {
+  const r = await fetch(API_URL + '?' + new URLSearchParams(qs));
+  const j = await r.json(); if (!j.ok) throw new Error(j.error); return j;
+}
+
+function today(offset = 0) {
+  const d = new Date(Date.now() + offset * 86400000);
+  return d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
+}
+
+async function init() {
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    const cfg = await api({ action: 'config' });
+    $('services').innerHTML = cfg.services.map(s =>
+      `<label class="svc"><input type="radio" name="svc" value="${esc(s.id)}">${esc(s.name)}・${s.duration} 分鐘<small>${esc(s.desc)}</small></label>`).join('');
+    $('services').classList.remove('note');
+    document.querySelectorAll('input[name=svc]').forEach(r => r.addEventListener('change', () => { state.serviceId = r.value; loadSlots(); }));
+    $('date').min = today(0); $('date').max = today(60); $('date').value = today(1);
+    $('date').addEventListener('change', loadSlots);
+    try { const p = await liff.getProfile(); if (!$('name').value) $('name').placeholder = p.displayName; } catch (_) {}
+    ['name', 'phone', 'consent'].forEach(id => $(id).addEventListener('input', check));
+    $('consent').addEventListener('change', check);
+  } catch (e) { showErr('頁面載入失敗：' + e.message); }
+}
+
+async function loadSlots() {
+  state.start = null; check();
+  if (!state.serviceId || !$('date').value) return;
+  $('slots').innerHTML = ''; $('slotNote').textContent = '查詢可預約時段…';
+  try {
+    const { slots } = await api({ action: 'slots', date: $('date').value, service: state.serviceId });
+    $('slotNote').textContent = slots.length ? '' : '這天沒有可預約時段，請選擇其他日期。';
+    $('slots').innerHTML = slots.map(t => `<button type="button" data-t="${t}">${t}</button>`).join('');
+    $('slots').querySelectorAll('button').forEach(b => b.onclick = () => {
+      $('slots').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on'); state.start = b.dataset.t; check();
+    });
+  } catch (e) { $('slotNote').textContent = ''; showErr(e.message); }
+}
+
+function check() {
+  const ok = state.serviceId && state.start && $('name').value.trim() &&
+    /^09\d{8}$/.test($('phone').value.replace(/[-\s]/g, '')) && $('consent').checked;
+  $('submit').disabled = !ok;
+}
+
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault(); showErr('');
+  $('submit').disabled = true; $('submit').textContent = '送出中…';
+  try {
+    const r = await fetch(API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain avoids a CORS preflight
+      body: JSON.stringify({
+        idToken: liff.getIDToken(), serviceId: state.serviceId, date: $('date').value, start: state.start,
+        name: $('name').value.trim(), phone: $('phone').value, email: $('email').value.trim(),
+        consent: $('consent').checked, marketingOptIn: $('optin').checked, ...source,
+      }),
+    });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error);
+    const b = j.booking;
+    $('app').innerHTML = `<div class="done"><h2>預約已送出 🎉</h2><p>${esc(b.service)}<br>${esc(b.date)} ${esc(b.start)}</p>
+      <p class="note">預約編號 ${esc(b.id)}<br>診所人員將於一個工作天內透過 LINE 與您確認。</p>
+      <button class="primary" onclick="liff.closeWindow()">返回聊天室</button></div>`;
+  } catch (e) {
+    showErr(e.message); $('submit').textContent = '送出預約'; check();
+    if (/額滿/.test(e.message)) loadSlots();
+  }
+});
+
+function showErr(m) { $('err').textContent = m; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+init();
+</script>
+</body>
+</html>
